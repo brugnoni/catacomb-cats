@@ -24,20 +24,31 @@ Markdown files are named `UPPER_SNAKE_CASE.md`, including files a skill generate
 3. **Build.** Reuse the codebase, then the platform, then a dependency already installed. Fix a bug with a failing regression test first; gameplay changes need meaningful tests.
 4. **Verify.** `pnpm check` passes; visible changes are also checked in the browser.
 5. **Review** the branch diff.
-6. **Push and open a PR**, after approval.
-7. **Merge** by squash with CI green, after approval. The merge deploys.
-8. **Confirm** the deploy succeeded and the site loads.
+6. **Publish**, after one approval (see Publishing). The merge deploys.
+7. **Confirm** the deploy succeeded and the site loads, if the chat is still open.
+
+### Publishing
+
+When the work is Done (below), report it and ask once. A yes ("publish", "publica") covers all of this, in order, without further questions:
+
+1. Commit.
+2. Merge `origin/main` into the branch and run `pnpm check` again.
+3. Push and open the PR.
+4. Save the records in the primary checkout (see Parallel chats).
+5. Enable auto-merge: `gh pr merge <number> --auto --squash`. GitHub merges when CI is green.
+
+Stop and tell the user instead if the merge conflicts, a check fails, or the overlap check shows another chat touching the same files. A change to the save format, dependencies, CI, hooks, repository settings, or to balance or game rules must be named in the question, so the yes is informed. A PR the user wants to review or try first gets no auto-merge.
 
 ### Ask the user first
 
-- Push, merge, or anything else that changes GitHub or the live site.
+- Publishing, or anything else that changes GitHub or the live site.
 - Adding, removing or upgrading a dependency.
 - Changing the save format, storage keys or internal ids.
 - Changing balance or game rules beyond what was requested.
 - Changing CI, hooks, permissions or repository settings.
 - Deleting files, branches or worktrees.
 
-Everything else inside the requested scope (local refactors, tests, texts) proceeds without asking. Approval covers the action asked about, once. The user chooses each phase of the work; agents never commit on their own initiative outside it.
+Everything else inside the requested scope (local refactors, tests, texts) proceeds without asking. Approval covers the action asked about (for Publishing, its listed steps), once. The user chooses each phase of the work; agents never commit on their own initiative outside it.
 
 ### Done means
 
