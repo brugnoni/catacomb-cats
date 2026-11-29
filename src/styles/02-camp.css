@@ -266,9 +266,25 @@ hr {
   gap: 6px;
   margin-top: 14px;
 }
-.trinket-worn strong {
+/* A fixed minimum keeps the five cards aligned whatever each one wears. */
+.trinket-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: 4px;
+  text-align: center;
   font-size: 15px;
-  min-height: 2.4em;
+  border: 2px solid #6a5b46;
+  background: #101722;
+}
+.trinket-slot.empty {
+  border-style: dashed;
+  border-color: #4a525e;
+  background: transparent;
+  color: #8f9caa;
 }
 .bag {
   margin-top: 18px;
@@ -289,6 +305,18 @@ hr {
   height: 100%;
   min-height: 76px;
   font-size: 15px;
+  position: relative;
+}
+/* Room on both sides so the wearer's portrait never covers the centered text. */
+.bag-grid button.worn {
+  padding-inline: 40px;
+}
+.bag-grid .sprite {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 36px;
+  height: 36px;
 }
 .bag-grid small {
   color: #8f9caa;
