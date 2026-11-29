@@ -46,8 +46,8 @@ export const TUTORIAL: Record<string, string> = {
   "When a cat is done, press the turn button. It says Pass to the next cat, and End turn for the last one, when the enemies act. Unspent AP stay for the next cat. Pass the turn now.":
     "Cuando un gato termina, pulsa el botón de turno. Dice Pasar al siguiente gato y Terminar turno con el último, cuando actúan los enemigos. Los PA sin gastar quedan para el siguiente gato. Pasa el turno ahora.",
   "Enemy threats": "Amenazas enemigas",
-  "At the start of each turn, threads show what each enemy will do: red attacks a cat, green helps an ally, violet curses. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.":
-    "Al inicio de cada turno, unos hilos muestran lo que hará cada enemigo: rojo ataca a un gato, verde ayuda a un aliado, violeta maldice. Pasa el mouse sobre un enemigo o un gato para verlos de nuevo. Los escudos, la curación y la Provocación cambian lo que duele.",
+  "When a round starts, every enemy chooses its target: red threads attack a cat, green help an ally, violet curse. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.":
+    "Al empezar una ronda, cada enemigo elige su objetivo: los hilos rojos atacan a un gato, los verdes ayudan a un aliado y los violetas maldicen. Pasa el mouse sobre un enemigo o un gato para verlos de nuevo. Los escudos, la curación y la Provocación cambian lo que duele.",
   "Defeat the enemies": "Derrota a los enemigos",
   "Keep attacking and passing the turn until both enemies fall. Critical hits, misses and ready skills are announced over the cats as you play.":
     "Sigue atacando y pasando el turno hasta que caigan los dos enemigos. Los críticos, los fallos y las habilidades listas se anuncian sobre los gatos mientras juegas.",

@@ -100,8 +100,8 @@ export interface Unit {
   healed: number;
   roomHeal: number;
   passives: ReturnType<typeof trainingPassives>;
-  /** Enemy only: the cat this enemy has marked for its next hostile action. */
-  mark?: string;
+  /** Enemy only: what it declared for this round; gone once it has acted. */
+  plan?: EnemyPlan;
 }
 
 /** What just happened in the last action; the interface replays these. */
@@ -131,7 +131,7 @@ export type CombatEvent = (
 
 export interface Run {
   id: string;
-  /** State of the seeded random generator used for enemy target marks. */
+  /** State of the seeded random generator used for enemy targets. */
   rng: number;
   events: CombatEvent[];
   /** Increases on every state transition so the interface can restart animations. */
@@ -211,19 +211,15 @@ export type EnemyPlanKind =
 
 export interface EnemyPlan {
   kind: EnemyPlanKind;
-  /** Hostile target: the marked cat, for attacks and curses alike. */
+  /** Cat to be attacked or cursed. */
   targetId?: string;
   /** Friendly target of a support action. */
   allyId?: string;
+  /** Taunt moved this attack onto its target. */
+  redirected?: boolean;
 }
 
-export interface EnemyIntent {
-  kind: EnemyPlanKind;
+/** A plan as shown to the player; targetId is undefined once that cat has fallen. */
+export interface EnemyIntent extends EnemyPlan {
   label: string;
-  /** Cat that will be attacked or cursed. Undefined if it must be re-rolled. */
-  targetId?: string;
-  /** Enemy that will receive help. */
-  allyId?: string;
-  /** True when Taunt will redirect the attack away from the mark. */
-  redirected?: boolean;
 }

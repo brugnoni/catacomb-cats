@@ -107,7 +107,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     phase: "battle",
     spot: ".battlefield",
     title: "Enemy threats",
-    body: "At the start of each turn, threads show what each enemy will do: red attacks a cat, green helps an ally, violet curses. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.",
+    body: "When a round starts, every enemy chooses its target: red threads attack a cat, green help an ally, violet curse. Hover an enemy or a cat to see them again. Shields, healing and Taunt change what hurts.",
   },
   {
     id: "win",

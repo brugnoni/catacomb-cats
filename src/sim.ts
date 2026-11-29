@@ -99,8 +99,11 @@ export function mediumAction(run: Run): Action {
   // Read the threads: shield the cat that the strongest enemy has marked.
   const threat = new Map<string, number>();
   for (const e of alive(run.enemies))
-    if (e.mark)
-      threat.set(e.mark, (threat.get(e.mark) ?? 0) + e.abilities[0]!.power);
+    if (e.plan?.targetId)
+      threat.set(
+        e.plan.targetId,
+        (threat.get(e.plan.targetId) ?? 0) + e.abilities[0]!.power,
+      );
   const marked = [...threat].sort((a, b) => b[1] - a[1])[0]?.[0];
   const shielded = allies.find((c) => c.id === marked && c.guard === 0);
   const shield = shielded && pick((x) => x.effect === "guard", shielded.id);

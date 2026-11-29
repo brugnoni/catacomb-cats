@@ -57,7 +57,7 @@ describe("locked Relic offers", () => {
       pickRelic(
         { ...attempt(loot, 9), offer: ["Thick fur"] },
         "Thick fur",
-      ).enemies.map((e) => e.mark);
+      ).enemies.map((e) => e.plan);
     expect(marks(1)).toEqual(marks(2));
   });
 });

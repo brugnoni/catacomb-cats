@@ -181,7 +181,10 @@ describe("Thorn ring limits", () => {
     r.order = ["miso", "e0"];
     r.turn = 0;
     r.enemies = [r.enemies[0]!];
-    Object.assign(r.enemies[0]!, { mark: "miso", hp: enemyHp });
+    Object.assign(r.enemies[0]!, {
+      plan: { kind: "attack", targetId: "miso" },
+      hp: enemyHp,
+    });
     Object.assign(cat(r, "miso"), { guard, guardTurns: guard ? 3 : 0 });
     return endTurn(r);
   };
@@ -248,7 +251,7 @@ describe("Thorn ring", () => {
     r.order = ["miso", "e0"];
     r.turn = 0;
     r.enemies = [r.enemies[0]!];
-    r.enemies[0]!.mark = "miso";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "miso" };
     const before = r.enemies[0]!.hp;
     const after = endTurn(r);
     expect(cat(after, "miso").hp).toBeLessThan(cat(r, "miso").hp);

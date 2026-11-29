@@ -112,13 +112,12 @@ describe("Blessings", () => {
     cat(r, "luna").furyTurns = 3;
     expect(cast(r, "luna", "surge").maxAp).toBe(8);
   });
-  it("Stand behind me draws every mark and gives its shield", () => {
+  it("Stand behind me draws pending attacks and gives its shield", () => {
     expect(text(run(), "miso", "taunt")).toContain("a 5 shield");
     const after = cast(run(), "miso", "taunt");
     expect(cat(after, "miso")).toMatchObject({ guard: 5, guardTurns: 3 });
-    expect(after.enemies.map((e) => e.mark)).toEqual(
-      after.enemies.map(() => "miso"),
-    );
+    for (const { plan } of after.enemies)
+      if (plan?.kind === "attack") expect(plan.targetId).toBe("miso");
   });
   it("Moonwell raises shared AP for this room only, once", () => {
     expect(text(run(), "luna", "surge")).toContain("+2 AP");

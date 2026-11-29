@@ -26,7 +26,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("What do the signature skills do?"),
       t(
-        "At training rank 3, each cat unlocks a signature skill. Miso's taunt costs 2 AP, once per turn: enemy damaging attacks target Miso while he is alive, until the start of his next turn, and he gains a shield; support spells and curses are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei's unlock offers two actions costing 3 AP: heal all living allies, or revive one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian unlocks a 2 AP attack that ignores armor, shields and Ice Ward. Tuntun unlocks a 3 AP attack against every living enemy. The Companions section lists every skill with its limits and cooldowns.",
+        "At training rank 3, each cat unlocks a signature skill. Miso's taunt costs 2 AP, once per turn: enemy damaging attacks still pending in the round, and those chosen when a round starts while it is active, target Miso; he gains a shield and the effect lasts until the start of his next turn. Curses and support spells are not redirected. Luna's AP skill costs 1 AP, once per room: it grants 2 current AP and raises the team's round AP maximum by 2 until that room ends. Mei's unlock offers two actions costing 3 AP: heal all living allies, or revive one fallen ally at 60% of maximum HP (rounded up); click a fallen cat before reviving. Pursian unlocks a 2 AP attack that ignores armor, shields and Ice Ward. Tuntun unlocks a 3 AP attack against every living enemy. The Companions section lists every skill with its limits and cooldowns.",
       ),
     ],
     [
@@ -44,7 +44,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do enemies choose who to attack?"),
       t(
-        "At the start of a room and at the end of each of its turns, every enemy marks one living cat at random. On its next turn it attacks that cat. If the marked cat has fallen, it picks another living cat. Taunt overrides the mark while it lasts. At the start of each turn a red thread under the cards briefly connects each enemy to its marked cat, one enemy at a time. Hover an enemy to see its thread again, or the green thread to the ally it will help, plus a note with its next action. Hover a cat to see which enemies will attack it. Curses still go to the cat with the least HP.",
+        "When each round starts, every enemy declares what it will do and to whom: attacks and curses pick a living cat, support picks an ally. An enemy that has acted shows no target until the next round. If the chosen cat falls first, the enemy picks another on its turn; if the chosen ally falls, the help is lost. Taunt moves the attacks still pending to Miso, never curses, and targets already chosen stay when it ends. Hover or focus an enemy to see its thread and a note with its action, or a cat to see who is after it; the Threats button shows them all.",
       ),
     ],
     [

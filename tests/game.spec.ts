@@ -562,6 +562,10 @@ test("exhausting shared AP resolves enemy turns and skips cats until the next ro
 test("effect icons expose themed descriptions on hover and keyboard focus and Guard ticks only on Miso turn starts", async ({
   page,
 }) => {
+  // With this seed Miso's shield survives the round.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 5;
+  });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Miso");
@@ -742,6 +746,10 @@ test("an eligible shield refresh restores consumed absorption as well as duratio
   page,
 }) => {
   await seedLegacySave(page, { catLevels: { miso: 6 } });
+  // With this seed an enemy goes for Luna and eats her whole shield.
+  await page.addInitScript(() => {
+    (window as unknown as { __CATACOMB_SEED__: number }).__CATACOMB_SEED__ = 8;
+  });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Miso");
@@ -846,15 +854,18 @@ test("hovering a cat or a helped enemy shows who will attack or help it", async 
   await expect(page.getByTestId("intent-arrows")).toHaveCount(0);
 });
 
-test("enemies do not always mark the same cat", async ({ page }) => {
+test("enemies do not always target the same cat", async ({ page }) => {
   await page.goto("/");
   await enterDungeon(page);
   const marked = new Set<string>();
   for (let i = 0; i < 8; i++) {
     await page.getByRole("button", { name: "Target Crypt rat" }).click();
-    const note = await page.getByTestId("intent-note").textContent();
-    marked.add(note!.split("→")[1]!.trim());
+    // An enemy that already acted declares nothing until the next round.
+    const note = page.getByTestId("intent-note");
+    if (await note.count())
+      marked.add((await note.textContent())!.split("→")[1]!.trim());
     await page.getByTestId("end-turn").click();
+    await previewDone(page);
     if (await page.getByText("Return to lobby").count()) break;
   }
   expect(marked.size).toBeGreaterThan(1);
@@ -1181,12 +1192,18 @@ test("a curse is drawn as a violet thread", async ({ page }) => {
   expect(stroke).toBe("rgb(181, 124, 255)");
 });
 
-test("Taunt makes every enemy mark Miso", async ({ page }) => {
+test("Taunt draws the next round's attacks to Miso", async ({ page }) => {
   await seedLegacySave(page, { catLevels: { miso: 3 } });
   await page.goto("/");
   await enterDungeon(page);
   await advanceToCat(page, "Miso");
   await page.getByRole("button", { name: /^Stand behind me/ }).click();
+  await previewDone(page);
+  // The rat already acted this round, so it shows no target yet.
+  await page.getByRole("button", { name: "Target Crypt rat" }).hover();
+  await expect(page.getByTestId("intent-note")).toHaveCount(0);
+  await page.getByTestId("end-turn").click();
+  await advanceToCat(page, "Pursian");
   await previewDone(page);
   await page.getByRole("button", { name: "Target Crypt rat" }).hover();
   await expect(page.locator('[data-unit="miso"]')).toHaveClass(/marked/);
@@ -1324,7 +1341,8 @@ test("a room opens with the round banner, then each enemy attacks alone, then th
   await expect(page.locator(".intent-line")).toHaveCount(0);
   await page.getByTestId("threats-button").hover();
   await expect(page.locator(".next-target").first()).toContainText(/\w/);
-  expect(await page.locator(".intent-line").count()).toBeGreaterThan(1);
+  // The rat already attacked, so only the Moss slime still declares something.
+  await expect(page.locator(".intent-line")).toHaveCount(1);
   await page.mouse.move(0, 0);
   await expect(page.locator(".intent-line")).toHaveCount(0);
   await page.getByTestId("threats-button").click();
