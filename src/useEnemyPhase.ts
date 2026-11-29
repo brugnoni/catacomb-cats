@@ -122,8 +122,21 @@ export function useEnemyPhase(run: Run, fromRound: number) {
       offset: index - from,
     };
   };
+  // The step on screen, held until the next one starts.
+  const at = Math.max(0, Math.floor((tick - 1) / 2));
+  const now = steps[at];
   return {
     phasing,
+    /** An enemy still has to act or is acting: the player's controls make way. */
+    enemyTurn: phasing && steps.slice(at).some((s) => s.kind === "attack"),
+    /** Who is playing and, once its hit has landed, what it did. */
+    enemyAction:
+      tick > 0 && now?.kind === "attack"
+        ? {
+            actorId: now.actorId,
+            lines: landed[at] ? (run.events[now.from]?.lines ?? []) : [],
+          }
+        : undefined,
     bannerRound: shown?.kind === "banner" ? shown.round : 0,
     actingId: shown?.kind === "attack" ? shown.actorId : "",
     /** True while the "enemies strike first" notice is up. */

@@ -73,6 +73,36 @@
   font-size: 25px;
   font-weight: 400;
 }
+/* During enemy turns their action covers the deck, which keeps its height. */
+.command-deck.enemy-phase {
+  position: relative;
+  border-color: #a8524c;
+  background: #2b1a20;
+}
+.command-deck.enemy-phase > :not(.enemy-turn) {
+  visibility: hidden;
+}
+.enemy-turn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 17px;
+  text-align: center;
+  overflow: auto;
+}
+.enemy-turn .eyebrow {
+  color: #f09a8e;
+}
+.enemy-turn h3 {
+  font-size: 28px;
+}
+.enemy-turn p {
+  font-size: 19px;
+}
 .command-heading {
   display: flex;
   align-items: center;

@@ -10,6 +10,7 @@ import { useEnemyPhase } from "./useEnemyPhase";
 import { pace } from "./storage";
 
 import { useT } from "./i18n";
+import { translateEngine } from "./engineText";
 import { ROOM_NAMES as roomNames, ROOM_PATH, difficultyLabel } from "./uiText";
 
 import { endTurn, isDamaging, type Ability, type Run } from "./game";
@@ -47,6 +48,7 @@ export function Battle({
   const [fromRound, setFromRound] = useState(0);
   const phase = useEnemyPhase(run, fromRound);
   const { phasing, bannerRound, actingId, introShown } = phase;
+  const { enemyTurn, enemyAction } = phase;
   const view = turnView(run, target);
   const { currentId, current, units, canSelectFallen, nextCat, targetUnit } =
     view;
@@ -223,8 +225,28 @@ export function Battle({
               </span>
             ))}
           </div>
-          {run.status === "combat" && (
-            <section className="command-deck">
+          {(run.status === "combat" || enemyTurn) && (
+            <section
+              className={`command-deck ${enemyTurn ? "enemy-phase" : ""}`}
+            >
+              {enemyTurn && (
+                <div className="enemy-turn" data-testid="enemy-turn">
+                  <span className="eyebrow">{t("ENEMY TURN")}</span>
+                  {enemyAction && (
+                    <>
+                      <h3>
+                        {t(
+                          run.enemies.find((u) => u.id === enemyAction.actorId)
+                            ?.name ?? "Enemy",
+                        )}
+                      </h3>
+                      {enemyAction.lines.map((line, index) => (
+                        <p key={index}>{translateEngine(t, line)}</p>
+                      ))}
+                    </>
+                  )}
+                </div>
+              )}
               <div className="command-heading">
                 <span className="eyebrow">{t("YOUR MOVE")}</span>
                 <h2>{current?.name ?? t("Enemy")}</h2>
