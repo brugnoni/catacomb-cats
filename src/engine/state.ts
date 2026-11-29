@@ -218,11 +218,14 @@ export function guard(
   target: Unit,
   power: number,
   turns = GUARD_TURNS,
+  replaces = false,
 ) {
   const active = target.guard > 0 && target.guardTurns > 0;
   // A curse lowers the shields a cat receives, too.
-  // Shields replace each other, never add: the stronger one stays.
-  target.guard = Math.max(active ? target.guard : 0, power - target.curse, 0);
+  // Shields never add. Casting a shield skill again sets its current amount;
+  // a side shield (taunt, relic, ward) keeps the stronger one.
+  const kept = active && !replaces ? target.guard : 0;
+  target.guard = Math.max(kept, power - target.curse, 0);
   target.guardTurns = turns;
   run.log.push(
     `${target.name} ${active ? "restores" : "gains"} a ${target.guard} shield for ${turns} turns.`,
@@ -231,7 +234,8 @@ export function guard(
 
 export function fury(run: Run, target: Unit, power: number, turns = 3) {
   const active = target.furyTurns > 0;
-  if (!active) target.fury = power;
+  // Always the new cast's amount, less a curse still on the receiver.
+  target.fury = Math.max(0, power - target.curse);
   target.furyTurns = turns;
   run.log.push(
     `${target.name} ${active ? "renews" : "gains"} Inspired +${target.fury} for ${turns} turns.`,

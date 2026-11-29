@@ -85,9 +85,10 @@ describe("balance targets (medium bot)", () => {
  * at the previous cap is not reliably weaker in the next Expedition.
  */
 describe("expedition balance (capped party, medium bot)", () => {
-  // Expedition 1 has a lower floor: accepted when Inspired and curse got longer.
+  // Expedition 1 has a lower floor: accepted when Inspired and curse got longer, and
+  // again when a curse on the receiver started lowering Inspired.
   it.each([
-    [1, 0.35],
+    [1, 0.33],
     [2, 0.4],
   ])(
     "a party at the cap wins Expedition %i between %f and 0.7",
