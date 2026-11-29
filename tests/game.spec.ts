@@ -224,14 +224,17 @@ test("defeat resets the expedition while preserving permanent upgrades", async (
     "Next rank 2 · Sharpened claws",
   );
   await enterDungeon(page);
+  const end = page.getByTestId("end-turn");
+  const lost = page.getByRole("heading", {
+    name: "Even brave cats need another try.",
+  });
   for (let turn = 0; turn < 150; turn++) {
-    const end = page.getByTestId("end-turn");
-    if (!(await end.isVisible())) break;
+    // The button hides during enemy turns, so wait for it or for the defeat.
+    await expect(end.or(lost)).toBeVisible({ timeout: 15000 });
+    if (await lost.isVisible()) break;
     await end.click();
   }
-  await expect(
-    page.getByRole("heading", { name: "Even brave cats need another try." }),
-  ).toBeVisible();
+  await expect(lost).toBeVisible();
   // The lost Run freed its Expedition's loot seed.
   expect(
     await page.evaluate(
