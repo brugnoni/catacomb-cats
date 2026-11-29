@@ -91,7 +91,7 @@ test("an enemy turn replaces your skills with what the enemy does", async ({
   await expect(page.locator(".command-deck h2")).toHaveText("Luna");
   await page.getByTestId("end-turn").click();
   await expect(panel).toContainText("ENEMY TURN");
-  await expect(panel).toContainText("Crypt rat hits");
+  await expect(panel).toContainText(/Hits Luna: \d+ damage\./);
   await expect(page.getByTestId("end-turn")).toBeHidden();
   await expect(strike).toBeHidden();
   await expect(panel).toBeHidden({ timeout: 10000 });
