@@ -85,9 +85,13 @@ describe("balance targets (medium bot)", () => {
  * at the previous cap is not reliably weaker in the next Expedition.
  */
 describe("expedition balance (capped party, medium bot)", () => {
-  it.each([1, 2])(
-    "a party at the cap wins between 40 and 70 percent of Expedition %i",
-    (index) => {
+  // Expedition 1 has a lower floor: accepted when Inspired and curse got longer.
+  it.each([
+    [1, 0.35],
+    [2, 0.4],
+  ])(
+    "a party at the cap wins Expedition %i between %f and 0.7",
+    (index, floor) => {
       const rates = TEAMS.map((team) => {
         const progress = playerAtCap(index, team);
         const runs = Array.from({ length: 16 }, (_, i) =>
@@ -95,7 +99,7 @@ describe("expedition balance (capped party, medium bot)", () => {
         );
         return summarize(runs).winRate;
       });
-      expect(average(rates)).toBeGreaterThanOrEqual(0.4);
+      expect(average(rates)).toBeGreaterThanOrEqual(floor);
       expect(average(rates)).toBeLessThanOrEqual(0.7);
     },
   );

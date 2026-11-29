@@ -177,15 +177,10 @@ export function beginTurn(run: Run) {
         });
     }
   }
-  // Each duration advances only when the affected unit begins a turn.
+  // Protection matters between turns, so it advances as its unit begins one.
   if (actor.guardTurns > 0 && --actor.guardTurns === 0) {
     actor.guard = 0;
     run.log.push(`${actor.name}'s Guard fades.`);
-  }
-  if (actor.furyTurns > 0 && --actor.furyTurns === 0) actor.fury = 0;
-  if (actor.curseTurns > 0 && --actor.curseTurns === 0) {
-    actor.curse = 0;
-    run.log.push(`${actor.name} is no longer cursed.`);
   }
   if (actor.reflectTurns > 0 && --actor.reflectTurns === 0) actor.reflect = 0;
   if (run.tauntId === actor.id) {
@@ -194,7 +189,19 @@ export function beginTurn(run: Run) {
   }
 }
 
+/** Inspired and curse change what a unit does, so they last through its turn. */
+function finishTurn(run: Run) {
+  const actor = currentUnit(run);
+  if (!actor || actor.hp <= 0) return;
+  if (actor.furyTurns > 0 && --actor.furyTurns === 0) actor.fury = 0;
+  if (actor.curseTurns > 0 && --actor.curseTurns === 0) {
+    actor.curse = 0;
+    run.log.push(`${actor.name} is no longer cursed.`);
+  }
+}
+
 export function advance(run: Run) {
+  finishTurn(run);
   run.uses = {};
   run.turn++;
   if (run.turn >= run.order.length) {
