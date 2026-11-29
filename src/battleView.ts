@@ -33,3 +33,11 @@ export function turnView(run: Run, target: string) {
 }
 
 export type TurnView = ReturnType<typeof turnView>;
+
+/** A log line cut down for the enemy turn panel, whose title already names the actor. */
+export function shortLine(line: string, actor: string) {
+  const brief = line.replace(/\s*\([^)]*\)/g, "");
+  if (!brief.startsWith(`${actor} `)) return brief;
+  const rest = brief.slice(actor.length + 1);
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}

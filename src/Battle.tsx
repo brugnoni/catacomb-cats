@@ -1,7 +1,7 @@
 import { AbilityButton } from "./AbilityButton";
 import { BattleResult, FieldNotes } from "./BattleParts";
 import { Combatant } from "./Combatant";
-import { turnView } from "./battleView";
+import { shortLine, turnView } from "./battleView";
 import { useCombatFeedback } from "./useCombatFeedback";
 import { useThreatPreview } from "./useThreatPreview";
 import { useEffect, useRef, useState } from "react";
@@ -50,6 +50,9 @@ export function Battle({
   const { phasing, bannerRound, actingId, introShown } = phase;
   const { enemyTurn, enemyAction } = phase;
   const view = turnView(run, target);
+  const actorName = t(
+    run.enemies.find((u) => u.id === enemyAction?.actorId)?.name ?? "Enemy",
+  );
   const { currentId, current, units, canSelectFallen, nextCat, targetUnit } =
     view;
   const {
@@ -234,14 +237,11 @@ export function Battle({
                   <span className="eyebrow">{t("ENEMY TURN")}</span>
                   {enemyAction && (
                     <>
-                      <h3>
-                        {t(
-                          run.enemies.find((u) => u.id === enemyAction.actorId)
-                            ?.name ?? "Enemy",
-                        )}
-                      </h3>
+                      <h3>{actorName}</h3>
                       {enemyAction.lines.map((line, index) => (
-                        <p key={index}>{translateEngine(t, line)}</p>
+                        <p key={index}>
+                          {shortLine(translateEngine(t, line), actorName)}
+                        </p>
                       ))}
                     </>
                   )}

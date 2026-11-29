@@ -118,6 +118,7 @@ Rank cap decision: `docs/adr/0001-rank-cap-per-expedition.md`.
 
 - A loading screen preloads battle art before a Run or practice (0.9 s minimum, 5 s maximum).
 - After an action, play is replayed step by step: a round banner, then each enemy attacking on its own. A room where enemies act first shows "The enemies strike first!". Hover is locked meanwhile.
+- While enemies play, an "Enemy turn" panel replaces the skills and shared AP, keeping the same height. It shows only the acting enemy and, once its hit lands, a short version of its log line (no numbers breakdown, no actor name). The combat log keeps the full line.
 - Threads are not always on: the Threats button shows every enemy's plan (hover, focus or click to pin), and hovering or focusing a unit shows only what concerns it.
 - Hovering or focusing a skill outlines its reachable targets in yellow, after a short delay if the cursor was already resting there.
 - The turn button says "Pass to {next cat}", or "End turn" for the last one. AP is explained as shared. The chosen party and Expedition are remembered.
