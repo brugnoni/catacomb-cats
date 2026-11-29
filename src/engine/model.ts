@@ -127,6 +127,8 @@ export type CombatEvent = (
   /** The enemy whose turn caused this event, with the round it acted in. */
   actorId?: string;
   round?: number;
+  /** The log lines of that enemy turn, on its first event only. */
+  lines?: string[];
 };
 
 export interface Run {

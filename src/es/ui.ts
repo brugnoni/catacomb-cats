@@ -164,6 +164,7 @@ export const UI: Record<string, string> = {
   "Initiative order": "Orden de iniciativa",
   "TURN ORDER": "ORDEN DE TURNOS",
   "YOUR MOVE": "TU TURNO",
+  "ENEMY TURN": "TURNO ENEMIGO",
   Enemy: "Enemigo",
   "Heal your team or select a fallen ally to revive.":
     "Cura a tu equipo o selecciona a un aliado caído para revivirlo.",

@@ -76,6 +76,28 @@ async function realTiming(page: Page) {
   });
 }
 
+test("an enemy turn replaces your skills with what the enemy does", async ({
+  page,
+}) => {
+  await realTiming(page);
+  await page.goto("/");
+  await enterDungeon(page);
+  await previewDone(page);
+  const panel = page.getByTestId("enemy-turn");
+  const strike = page.getByRole("button", { name: /^Claw strike/ });
+  await expect(panel).toBeHidden();
+  // Pursian passes to Luna, and the rat plays after her.
+  await page.getByTestId("end-turn").click();
+  await expect(page.locator(".command-deck h2")).toHaveText("Luna");
+  await page.getByTestId("end-turn").click();
+  await expect(panel).toContainText("ENEMY TURN");
+  await expect(panel).toContainText("Crypt rat hits");
+  await expect(page.getByTestId("end-turn")).toBeHidden();
+  await expect(strike).toBeHidden();
+  await expect(panel).toBeHidden({ timeout: 10000 });
+  await expect(page.getByTestId("end-turn")).toBeVisible();
+});
+
 async function pickTarget(page: Page, id: string) {
   await page.locator(`[data-unit="${id}"] .unit-target`).click();
 }
