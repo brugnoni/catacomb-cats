@@ -9,11 +9,11 @@ How the code is built. Process rules are in `CLAUDE.md`.
 - Imports only go down that list. Add new public names to the facade. ESLint stops the UI from importing `engine/` and the engine from importing anything above it except `progression` and `expeditions`.
 - Public actions clone state and return a new `Run`; invalid actions return the _same_ object (tests rely on `toBe(r)`).
 - `src/progression.ts` holds shared balance data (training tracks, Hearth, mastery, difficulty, crit constants). Engine, UI and FAQ read from it. `src/expeditions.ts` defines Expeditions, rooms, unlocks, caps and rewards.
-- Enemy turns: `planEnemyAction` is the single source of what an enemy does; `resolveEnemies` executes it and `enemyIntent` previews it. Taunt forces every enemy's mark; support ignores it (curses follow the mark, see the open question in `HANDOFF.md`).
+- Enemy turns: `planRound` stores what every living enemy declares when a round starts (`Unit.plan`, built by `planEnemyAction` in `engine/state.ts`); `resolveEnemies` executes it and `enemyIntent` previews it. Taunt moves pending attacks only.
 
 ## Determinism
 
-Enemy marks use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion and Relics off; the real game passes a random seed and turns them on.
+Enemy targets use the seeded `Run.rng`, crits `Run.critRng` and Relic offers `Run.relicRng`, so they never disturb each other. `createRun(progress, party, seed = 1, options)` defaults to seed 1 with crits, misses, evasion and Relics off; the real game passes a random seed and turns them on.
 
 ## UI
 

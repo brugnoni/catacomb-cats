@@ -4,7 +4,8 @@ import {
   MISS_CHANCE,
   evadeChance,
 } from "../progression";
-import { type Unit, type Run } from "./model";
+import { type Unit, type Run, type EnemyPlan } from "./model";
+import { ENEMY_TRAITS } from "./data";
 
 export const clone = <T>(value: T): T => structuredClone(value);
 
@@ -73,16 +74,33 @@ export function pickLiving(run: Run, group: Unit[]): Unit | undefined {
   return living[Math.floor(random(run) * living.length)];
 }
 
-export function markTarget(run: Run, enemy: Unit) {
-  // While Taunt lasts, every enemy marks the taunting cat for its attacks.
+/** Single source of truth for what an enemy will do in the current round. */
+export function planEnemyAction(run: Run, actor: Unit): EnemyPlan {
+  const allies = run.enemies.filter((u) => u.hp > 0);
+  const ally = allies
+    .filter((u) => u.id !== actor.id)
+    .sort((a, b) => b.maxHp - a.maxHp)[0];
+  const wounded = allies
+    .filter((u) => u.hp < u.maxHp)
+    .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp))[0];
+  const kind = ENEMY_TRAITS[actor.name]?.cycle?.[(run.round % 3) as 0 | 1 | 2];
+  if (kind === "heal" && wounded && (run.roomUses[actor.id + ":heal"] ?? 0) < 2)
+    return { kind, allyId: wounded.id };
+  if ((kind === "inspire" || kind === "ward") && ally)
+    return { kind, allyId: ally.id };
+  if (kind === "mirror" || kind === "rally") return { kind };
+  // Taunt draws attacks, never curses.
+  if (kind === "curse")
+    return { kind, targetId: pickLiving(run, run.party)?.id };
   const taunter = run.party.find((u) => u.hp > 0 && u.id === run.tauntId);
-  const cat = taunter ?? pickLiving(run, run.party);
-  if (cat) enemy.mark = cat.id;
-  else delete enemy.mark;
+  return taunter
+    ? { kind: "attack", targetId: taunter.id, redirected: true }
+    : { kind: "attack", targetId: pickLiving(run, run.party)?.id };
 }
 
-export function markAll(run: Run) {
-  for (const e of run.enemies) if (e.hp > 0) markTarget(run, e);
+/** As a round starts, every enemy declares what it will do and to whom. */
+export function planRound(run: Run) {
+  for (const e of run.enemies) if (e.hp > 0) e.plan = planEnemyAction(run, e);
 }
 
 export function setOrder(run: Run) {
@@ -173,8 +191,6 @@ export function beginTurn(run: Run) {
   if (run.tauntId === actor.id) {
     delete run.tauntId;
     run.log.push(`${actor.name}'s taunt ends at the start of their turn.`);
-    // Marks forced by Taunt are rolled again once it is over.
-    markAll(run);
   }
 }
 
@@ -185,6 +201,7 @@ export function advance(run: Run) {
     run.round++;
     run.ap = run.maxAp;
     setOrder(run);
+    planRound(run);
   }
   beginTurn(run);
 }

@@ -19,7 +19,7 @@ import {
   clone,
   units,
   healUnit,
-  markAll,
+  planRound,
   setOrder,
   dropFallenEnemies,
   currentUnit,
@@ -137,7 +137,7 @@ function enterRoom(run: Run) {
   if (run.relics.includes("Reckless torch"))
     for (const e of run.enemies) e.abilities[0]!.power += 2;
   setOrder(run);
-  markAll(run);
+  planRound(run);
   beginTurn(run);
   resolveEnemies(run);
   dropFallenEnemies(run);
@@ -192,7 +192,10 @@ export function applyAbility(
   else if (ability.effect === "fury") fury(run, target, power);
   else if (ability.effect === "taunt") {
     run.tauntId = actor.id;
-    for (const enemy of run.enemies) if (enemy.hp > 0) enemy.mark = actor.id;
+    // Only the attacks still pending move; curses and benefits keep their target.
+    for (const { plan } of run.enemies)
+      if (plan?.kind === "attack")
+        Object.assign(plan, { targetId: actor.id, redirected: true });
     if (power > 0) guard(run, actor, power, ability.duration);
     run.log.push(
       `${actor.name} taunts: enemies attack this cat until its next turn.`,

@@ -69,11 +69,11 @@ The stretch where enemies take their turns one after another, each attack shown 
 _Avoid_: Intro attack, enemy burst
 
 **Threat thread**:
-The line drawn under the battlefield from an enemy to the cat it marked (or the enemy it will help), shown only once the Enemy phase has ended.
+The line drawn under the battlefield from an enemy to the cat it chose when the Round started (or the enemy it will help), shown only once the Enemy phase has ended and until that enemy acts.
 _Avoid_: Arrow, intent line, objective line
 
 **Next target**:
-The label hung under the start of an enemy's Threat thread that names who the thread points to, i.e. who it will act on in its following turn rather than the hit just seen.
+The label hung under the start of an enemy's Threat thread that names who the thread points to, i.e. who it will act on when its turn comes in this Round.
 _Avoid_: Threat objective, mark label
 
 **Aim outline**:

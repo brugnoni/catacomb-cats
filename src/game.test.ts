@@ -926,7 +926,12 @@ describe("revival choices, cooldown timing and trained passives", () => {
     expect(r.party.find((c) => c.id === "ember")!.guard).toBe(5);
     r.party.find((c) => c.id === "miso")!.guard = 0;
     r = nextRoom(clear(r));
-    expect(r.party.find((c) => c.id === "miso")!.guard).toBe(4);
+    const absorbed = r.events.reduce(
+      (sum, e) =>
+        sum + (e.type === "hit" && e.targetId === "miso" ? e.absorbed : 0),
+      0,
+    );
+    expect(r.party.find((c) => c.id === "miso")!.guard + absorbed).toBe(4);
   });
   it("Ice Ward reduces the next qualifying attacks and consumes charges once per attack", () => {
     let r = createRun({ ...initialProgress(), catLevels: { luna: 5 } }, [
@@ -955,6 +960,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     r.party.find((c) => c.id === "clover")!.hp = 10;
     r.order = ["pip", "e0", "clover", "miso", "e1"];
     r.turn = 0;
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     const mei = r.party.find((c) => c.id === "clover")!;
     expect(mei.hp).toBe(3);
@@ -962,6 +968,7 @@ describe("revival choices, cooldown timing and trained passives", () => {
     mei.hp = 1;
     r.order = ["pip", "e0", "clover", "miso", "e1"];
     r.turn = 0;
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
   });
@@ -1005,38 +1012,41 @@ describe("reactive passive preview consistency", () => {
 
 describe("enemy marks and combat events", () => {
   const catIds = ["pip", "miso", "clover"];
-  it("every living enemy starts marked on a living cat", () => {
+  it("every living enemy starts with a plan, hostile ones on a living cat", () => {
     const r = start();
-    for (const e of r.enemies) expect(catIds).toContain(e.mark);
+    for (const e of r.enemies)
+      if (!e.plan!.allyId) expect(catIds).toContain(e.plan!.targetId);
   });
   it("marks are reproducible per seed and not always the same cat", () => {
     const marks = (seed: number) =>
-      createRun(initialProgress(), catIds, seed).enemies.map((e) => e.mark);
+      createRun(initialProgress(), catIds, seed).enemies.map(
+        (e) => e.plan!.targetId,
+      );
     expect(marks(7)).toEqual(marks(7));
     const seen = new Set<string>();
     for (let seed = 1; seed <= 40; seed++)
-      for (const m of marks(seed)) seen.add(m!);
+      for (const m of marks(seed)) if (m) seen.add(m);
     expect(seen.size).toBe(3);
   });
-  it("an enemy attacks the cat it marked, then marks a new living cat", () => {
+  it("an enemy attacks the cat it chose, then shows no plan", () => {
     let r = start();
     expect(currentUnit(r)!.id).toBe("pip");
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     expect(r.log.join(" ")).toContain("Crypt rat hits Mei");
-    expect(catIds).toContain(r.enemies[0]!.mark);
+    expect(r.enemies[0]!.plan).toBeUndefined();
   });
   it("re-rolls a mark whose cat has fallen instead of wasting the attack", () => {
     let r = start();
     r.party.find((c) => c.id === "clover")!.hp = 0;
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     expect(r.log.join(" ")).toMatch(/Crypt rat hits (Pursian|Miso)/);
   });
   it("reports the intent with the marked cat and no arrow for a dead mark", () => {
     const r = start();
     const rat = r.enemies[0]!;
-    rat.mark = "miso";
+    rat.plan = { kind: "attack", targetId: "miso" };
     expect(enemyIntent(r, rat)).toMatchObject({
       kind: "attack",
       label: "Attack",
@@ -1046,21 +1056,6 @@ describe("enemy marks and combat events", () => {
     expect(enemyIntent(r, rat)!.targetId).toBeUndefined();
     rat.hp = 0;
     expect(enemyIntent(r, rat)).toBeUndefined();
-  });
-  it("Taunt redirects the shown intent only for enemies acting before the taunt ends", () => {
-    const r = start();
-    r.tauntId = "miso";
-    const rat = r.enemies[0]!;
-    rat.mark = "clover";
-    // Order: Pursian (current), Crypt rat, Miso, Mei, Moss slime. The rat acts before Miso.
-    expect(enemyIntent(r, rat)).toMatchObject({
-      targetId: "miso",
-      redirected: true,
-    });
-    // Miso now begins a turn before the rat acts, so Taunt will already be over.
-    r.order = ["pip", "miso", "e0", "clover", "e1"];
-    expect(enemyIntent(r, rat)).toMatchObject({ targetId: "clover" });
-    expect(enemyIntent(r, rat)!.redirected).toBeUndefined();
   });
   it("support enemies show their ally instead of a hostile target", () => {
     const r = createRun(initialProgress(), catIds);
@@ -1120,21 +1115,21 @@ describe("Hearth blessing in combat", () => {
     let r = createRun(withHearth(3), catIds);
     const mei = r.party.find((c) => c.id === "clover")!;
     mei.hp = 1;
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     const risen = r.party.find((c) => c.id === "clover")!;
     expect(risen.hp).toBe(Math.ceil(risen.maxHp * 0.4));
     expect(r.secondWind).toBe(0);
     expect(r.log.join(" ")).toContain("Second Wind!");
     risen.hp = 1;
-    r.enemies.forEach((e) => (e.mark = "clover"));
+    r.enemies.forEach((e) => (e.plan = { kind: "attack", targetId: "clover" }));
     for (let i = 0; i < 6 && risen.hp > 0; i++) r = endTurn(r);
     expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
   });
   it("Second Wind restores 60 percent from rank 7", () => {
     let r = createRun(withHearth(7), catIds);
     r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     const risen = r.party.find((c) => c.id === "clover")!;
     expect(risen.hp).toBe(Math.ceil(risen.maxHp * 0.6));
@@ -1143,7 +1138,7 @@ describe("Hearth blessing in combat", () => {
     let r = createRun(withHearth(3), catIds);
     for (const cat of r.party) if (cat.id !== "clover") cat.hp = 0;
     r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     expect(r.status).toBe("combat");
     expect(r.party.find((c) => c.id === "clover")!.hp).toBeGreaterThan(0);
@@ -1151,7 +1146,7 @@ describe("Hearth blessing in combat", () => {
   it("without Hearth rank 3 a fallen cat stays down", () => {
     let r = createRun(withHearth(2), catIds);
     r.party.find((c) => c.id === "clover")!.hp = 1;
-    r.enemies[0]!.mark = "clover";
+    r.enemies[0]!.plan = { kind: "attack", targetId: "clover" };
     r = endTurn(r);
     expect(r.party.find((c) => c.id === "clover")!.hp).toBe(0);
   });
@@ -1327,37 +1322,13 @@ describe("Dagger line", () => {
   });
 });
 
-describe("Taunt makes every enemy mark the taunting cat", () => {
+describe("Taunt on attacks and curses", () => {
   const tauntRun = (seed = 1) => {
     const p = { ...initialProgress(), catLevels: { miso: 3 } };
     const r = createRun(p, ["miso", "pip", "clover"], seed);
     r.enemies.forEach((e) => (e.hp = e.maxHp = 500));
     return turn(r, "miso");
   };
-  it("marks Miso on every living enemy as soon as Taunt is cast", () => {
-    let r = tauntRun();
-    r = act(r, "taunt", "miso");
-    expect(r.tauntId).toBe("miso");
-    for (const enemy of r.enemies) expect(enemy.mark).toBe("miso");
-    const rat = r.enemies[0]!;
-    expect(enemyIntent(r, rat)).toMatchObject({
-      kind: "attack",
-      targetId: "miso",
-    });
-  });
-  it("keeps the mark on Miso after each enemy acts while Taunt lasts", () => {
-    let r = tauntRun();
-    r = act(r, "taunt", "miso");
-    r = endTurn(r);
-    let checked = 0;
-    for (let i = 0; i < 12 && r.status === "combat" && r.tauntId; i++) {
-      for (const enemy of r.enemies.filter((e) => e.hp > 0))
-        expect(enemy.mark).toBe("miso");
-      checked++;
-      r = endTurn(r);
-    }
-    expect(checked).toBeGreaterThan(0);
-  });
   it("every enemy attack lands on Miso during Taunt", () => {
     let r = tauntRun();
     r = act(r, "taunt", "miso");
@@ -1374,35 +1345,12 @@ describe("Taunt makes every enemy mark the taunting cat", () => {
     expect(hits.length).toBeGreaterThan(0);
     for (const line of hits) expect(line).toContain("hits Miso");
   });
-  it("releases the marks when Taunt ends and rolls them again", () => {
-    let nonMiso = 0;
-    for (let seed = 1; seed <= 20; seed++) {
-      let r = tauntRun(seed);
-      r = act(r, "taunt", "miso");
-      for (let i = 0; i < 12 && r.tauntId; i++) r = endTurn(r);
-      expect(r.tauntId).toBeUndefined();
-      if (r.enemies.some((e) => e.hp > 0 && e.mark !== "miso")) nonMiso++;
-    }
-    expect(nonMiso).toBeGreaterThan(0);
-  });
-  it("curses and support actions do not follow Taunt", () => {
-    const r = tauntRun();
-    r.tauntId = "miso";
-    const imp = r.enemies[0]!;
-    imp.name = "Spore imp";
-    r.round = 1;
-    imp.mark = "pip";
-    const intent = enemyIntent(r, imp)!;
-    expect(intent.kind).toBe("curse");
-    expect(intent.targetId).toBe("pip");
-    expect(intent.redirected).toBeUndefined();
-  });
   it("a curse lands on the previewed cat even if HP changes before it acts", () => {
     const r = tauntRun();
     const imp = r.enemies[0]!;
     imp.name = "Spore imp";
     r.round = 1;
-    imp.mark = "pip";
+    imp.plan = { kind: "curse", targetId: "pip" };
     const shown = enemyIntent(r, imp)!.targetId;
     r.party.find((c) => c.id === "miso")!.hp = 1;
     expect(shown).toBe("pip");
@@ -1511,10 +1459,10 @@ describe("critical hits", () => {
     expect(crits / hits).toBeGreaterThan(0.05);
     expect(crits / hits).toBeLessThan(0.17);
   });
-  it("never change who the enemies mark", () => {
+  it("never change who the enemies target", () => {
     const marks = (crit: "off" | "on") =>
       createRun(initialProgress(), party, 7, { crit }).enemies.map(
-        (e) => e.mark,
+        (e) => e.plan,
       );
     expect(marks("on")).toEqual(marks("off"));
   });
