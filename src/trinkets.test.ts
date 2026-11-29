@@ -169,6 +169,12 @@ describe("no effect on the wearer", () => {
   });
 });
 
+describe("an empty slot", () => {
+  it("is never marked as having no effect", () => {
+    expect(trinketIdle(owned, "miso", "")).toBe(false);
+  });
+});
+
 describe("no effect before the skill is unlocked", () => {
   it("marks Beacon stone on an untrained Miso", () => {
     expect(trinketIdle(owned, "miso", "Beacon stone")).toBe(true);
