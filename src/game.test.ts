@@ -1082,6 +1082,11 @@ describe("enemy marks and combat events", () => {
     expect(r.events.some((e) => e.type === "hit")).toBe(true);
     expect(r.events.length).toBeGreaterThan(0);
   });
+  it("keeps each enemy turn's log lines on its first event", () => {
+    const r = endTurn(act(start(), "strike", "e0"));
+    expect(r.events[0]!.lines![0]).toMatch(/^Crypt rat hits /);
+    expect(r.log).toEqual(expect.arrayContaining(r.events[0]!.lines!));
+  });
   it("tags enemy-turn events with the acting enemy and the round", () => {
     let r = start();
     r = act(r, "strike", "e0");

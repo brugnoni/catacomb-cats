@@ -75,6 +75,7 @@ export function resolveEnemies(run: Run) {
       );
     if (run.enemies.some((u) => u.id === actor.id)) {
       const firstEvent = run.events.length;
+      const firstLine = run.log.length;
       const plan = actor.plan ?? planEnemyAction(run, actor);
       const ally = run.enemies.find((u) => u.hp > 0 && u.id === plan.allyId);
       const hostile = plan.kind === "attack" || plan.kind === "curse";
@@ -132,6 +133,7 @@ export function resolveEnemies(run: Run) {
         event.actorId = actor.id;
         event.round = run.round;
       }
+      run.events[firstEvent]!.lines = run.log.slice(firstLine);
       delete actor.plan;
       if (settleRoom(run)) return;
     }
