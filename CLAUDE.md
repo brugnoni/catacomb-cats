@@ -56,6 +56,7 @@ Everything else inside the requested scope (local refactors, tests, texts) proce
 - `pnpm check` passes.
 - Visible text exists in English and Spanish.
 - Docs the change made wrong are updated.
+- `docs/HANDOFF.md` describes any change in behavior or accepted decision, in the same PR.
 - Visible changes were verified in the browser.
 - The report says what was not checked.
 
@@ -123,8 +124,8 @@ One chat = one branch = one worktree = one PR. `pnpm stack <cmd>` (`scripts/stac
 - Hot spots: `src/engine/units.ts`, `src/es/ui.ts`, `src/progression.ts`, `src/styles/*.css`.
 - Branch from `main`; stack (`--on parent`) only when B needs A's code, at most 3 deep.
 - A behavior-free move or rename of shared files is its own short lane: start it when no open lane touches them, land it first, then every lane merges `main`.
-- Before every merge, copy the work's `.scratch/<feature>` folder and handoff notes into the primary checkout's `.scratch/` and add an entry to `.scratch/changelog.md` there (date, PRs, what changed). Landing removes the worktree and its ignored files.
-- Leave `docs/HANDOFF.md` alone on a feature lane; write `.scratch/handoff-<branch>.md`. A docs pass folds them in after landing.
+- Before every merge, copy the work's `.scratch/<feature>` folder into the primary checkout's `.scratch/` and add an entry to `.scratch/changelog.md` there (date, PRs, what changed). Landing removes the worktree and its ignored files.
+- Each lane edits `docs/HANDOFF.md` itself; if two lanes conflict there, keep both entries.
 - `submit` and `land` push (`--force-with-lease`, lane branches only) and merge. Run them only after approval, then pass `--yes`. On a rebase conflict, resolve in that lane's worktree and rerun.
 
 ## Agent skills
