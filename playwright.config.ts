@@ -5,7 +5,8 @@ const hash = [...process.cwd()].reduce(
   (h, c) => (h * 31 + c.charCodeAt(0)) % 1000,
   7,
 );
-const port = process.env.E2E_PORT ?? String(4200 + hash);
+// 8100-9099 holds no port Chromium blocks (5060, 5061) and not the dev server's 5173.
+const port = process.env.E2E_PORT ?? String(8100 + hash);
 export default defineConfig({
   testDir: "tests",
   // Many workers starve the preview server and cause timeouts.
