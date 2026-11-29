@@ -298,25 +298,26 @@ describe("non-stacking effects and exact numeric outcomes", () => {
     c.fury = 50;
     expect(abilityPower(r, c, c.abilities[1]!)).toBe(57);
   });
-  it("shield, Inspired and curse expire at the affected unit next start, not its End turn", () => {
+  it("shield expires at the affected unit next start, Inspired and curse at the end of its turn", () => {
     let r = turn(start(), "pip");
     r.party[0]!.guard = 5;
     r.party[0]!.guardTurns = 1;
     r.party[0]!.fury = 2;
-    r.party[0]!.furyTurns = 1;
+    r.party[0]!.furyTurns = 2;
     r.party[0]!.curse = 99;
-    r.party[0]!.curseTurns = 1;
-    expect(abilityPower(r, r.party[0]!, r.party[0]!.abilities[0]!)).toBe(0);
+    r.party[0]!.curseTurns = 2;
     r.order = ["pip", "miso", "clover"];
     r = endTurn(r);
     expect(r.party[0]!.guard).toBe(5);
     expect(r.party[0]!.furyTurns).toBe(1);
     expect(r.party[0]!.curseTurns).toBe(1);
-    r = endTurn(r);
-    expect(r.party[0]!.guardTurns).toBe(1);
-    r = endTurn(r);
+    r = endTurn(endTurn(r));
     expect(currentUnit(r)?.id).toBe("pip");
     expect(r.party[0]!.guard).toBe(0);
+    // Both still apply during the last turn they cover.
+    expect(r.party[0]!.fury).toBe(2);
+    expect(r.party[0]!.curse).toBe(99);
+    r = endTurn(r);
     expect(r.party[0]!.fury).toBe(0);
     expect(r.party[0]!.curse).toBe(0);
   });
