@@ -37,7 +37,8 @@ jobs:
     timeout-minutes: 10
     concurrency:
       group: pages
-      cancel-in-progress: true
+      # A running deploy finishes; the next merge waits for it.
+      cancel-in-progress: false
     permissions:
       pages: write
       id-token: write
