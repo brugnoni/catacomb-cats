@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useT } from "./i18n";
+import { Sprite } from "./Sprite";
 import {
   CATS,
   ITEMS,
@@ -54,6 +55,8 @@ export function Bag({
           return (
             <li key={item}>
               <button
+                className={on && "worn"}
+                title={on && t("Worn by {name}", { name: on.name })}
                 aria-pressed={picked === item}
                 onClick={() => setPicked(picked === item ? "" : item)}
               >
@@ -61,11 +64,16 @@ export function Bag({
                 <span>{itemBonusText(item, t)}</span>
                 <small>
                   {best ? t("Best on {name}", { name: best }) : t("Anyone")}
-                  {on && ` · ${t("Worn by {name}", { name: on.name })}`}
                   {on &&
                     trinketIdle(progress, on.id, item) &&
                     ` · ${t("No effect on {name}", { name: on.name })}`}
                 </small>
+                {on && (
+                  <Sprite
+                    id={on.id}
+                    name={t("Worn by {name}", { name: on.name })}
+                  />
+                )}
               </button>
             </li>
           );

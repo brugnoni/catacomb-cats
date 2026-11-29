@@ -122,7 +122,7 @@ export function trinketIdle(
         id,
       ),
     );
-  return built(item) === built("");
+  return item !== "" && built(item) === built("");
 }
 
 export function enemy(

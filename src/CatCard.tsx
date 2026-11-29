@@ -38,6 +38,7 @@ export function CatCard({
   const { t } = useT();
   const rank = progress.catLevels[cat.id] ?? 0;
   const unit = buildCat(progress, cat.id);
+  const worn = progress.equipment[cat.id];
   const nextTraining = nextTrainingText(cat.id, rank, t);
   return (
     <article
@@ -96,16 +97,19 @@ export function CatCard({
           </button>
           <div className="equipment-label trinket-worn" data-worn={cat.id}>
             <span>{t("TRINKET")}</span>
-            <strong>
-              {progress.equipment[cat.id]
-                ? t(progress.equipment[cat.id]!)
-                : t("Empty slot")}
-            </strong>
-            {trinketIdle(
-              progress,
-              cat.id,
-              progress.equipment[cat.id] ?? "",
-            ) && <small>{t("No effect on {name}", { name: cat.name })}</small>}
+            <div className={worn ? "trinket-slot" : "trinket-slot empty"}>
+              {worn ? (
+                <strong>{t(worn)}</strong>
+              ) : (
+                <>
+                  <strong>{t("Nothing equipped")}</strong>
+                  <small>{t("Pick one in the Bag")}</small>
+                </>
+              )}
+              {worn && trinketIdle(progress, cat.id, worn) && (
+                <small>{t("No effect on {name}", { name: cat.name })}</small>
+              )}
+            </div>
           </div>
           <label className="equipment-label">
             <span>{t("SKIN")}</span>

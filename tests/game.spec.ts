@@ -260,9 +260,9 @@ test("equipping and unequipping the same cat persists an empty slot", async ({
   await expect(worn).toContainText("Iron bell");
   await page.getByRole("button", { name: /^Iron bell/ }).press("Enter");
   await page.getByRole("button", { name: "Take off" }).press("Enter");
-  await expect(worn).toContainText("Empty slot");
+  await expect(worn).toContainText("Nothing equipped");
   await page.reload();
-  await expect(worn).toContainText("Empty slot");
+  await expect(worn).toContainText("Nothing equipped");
   await expect(
     page.getByRole("button", { name: "Undiscovered Trinket" }),
   ).toHaveCount(19);
@@ -2071,5 +2071,7 @@ test("a Trinket given to another Companion leaves the first one", async ({
   await page.getByRole("button", { name: /^Iron bell/ }).click();
   await page.getByRole("button", { name: "Give to Luna" }).click();
   await expect(page.locator('[data-worn="luna"]')).toContainText("Iron bell");
-  await expect(page.locator('[data-worn="miso"]')).toContainText("Empty slot");
+  await expect(page.locator('[data-worn="miso"]')).toContainText(
+    "Nothing equipped",
+  );
 });
