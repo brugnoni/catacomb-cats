@@ -188,7 +188,7 @@ export function applyAbility(
       }
     }
   } else if (ability.effect === "guard")
-    guard(run, target, power, ability.duration);
+    guard(run, target, power, ability.duration, true);
   else if (ability.effect === "fury") fury(run, target, power);
   else if (ability.effect === "taunt") {
     run.tauntId = actor.id;

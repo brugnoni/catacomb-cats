@@ -38,7 +38,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do Guard, Inspired and other timed effects work?"),
       t(
-        "Timed effects count only the affected unit’s own turns, not End turn clicks by other units. Guard and reflection count down when its turn starts; Inspired and curses count down when its turn ends, so they work during that turn. A 3-turn Guard drops to 2 when the protected cat begins its next turn, to 1 at the turn after, and expires at the beginning of the third turn. Guard can also be depleted by damage. Taunt ends when Miso’s next turn begins or he is no longer alive. Inspired and shields do not stack: a target with a full-duration effect cannot receive it again; you may refresh a shield once its next turn begins, and Inspired once its turn ends. Refreshing a shield restores its full points and duration; Inspired refreshes duration only. Inspired’s bonus (normally +2) raises damage, healing and Guard for every class, but not AP generation, taunt or another Inspired. Hover or keyboard-focus an effect icon above a character to see its rules and remaining turns.",
+        "Timed effects count only the affected unit’s own turns, not End turn clicks by other units. Guard and reflection count down when its turn starts; Inspired and curses count down when its turn ends, so they work during that turn. A 3-turn Guard drops to 2 when the protected cat begins its next turn, to 1 at the turn after, and expires at the beginning of the third turn. Guard can also be depleted by damage. Taunt ends when Miso’s next turn begins or he is no longer alive. Inspired and shields do not stack: a target with a full-duration effect cannot receive it again; you may refresh a shield once its next turn begins, and Inspired once its turn ends. Refreshing Guard or Inspired sets both the amount and the duration of the new cast, minus any curse still on the receiver. A weaker shield from another source, such as Stand behind me, never lowers a stronger one. Inspired’s bonus (normally +2) raises damage, healing and Guard for every class, but not AP generation, taunt or another Inspired. Hover or keyboard-focus an effect icon above a character to see its rules and remaining turns.",
       ),
     ],
     [
@@ -50,7 +50,7 @@ export function buildEntries(t: Translate): [string, string][] {
     [
       t("How do curses work?"),
       t(
-        "Some enemies reduce a cat's damage, healing or protection output by 1 or 2 for two turns of that cat. Output cannot go below zero. A cursed cat also receives that much less healing and shielding. Reapplying a curse refreshes its duration without adding together penalties. Healing purr and Circle of renewal also lift a curse from whoever they heal, even at full HP. Unit labels and Field Notes report the amount and duration.",
+        "Some enemies reduce a cat's damage, healing or protection output by 1 or 2 for two turns of that cat. Output cannot go below zero. A cursed cat also receives that much less healing, shielding and Inspired. Reapplying a curse refreshes its duration without adding together penalties. Healing purr and Circle of renewal also lift a curse from whoever they heal, even at full HP. Unit labels and Field Notes report the amount and duration.",
       ),
     ],
     [

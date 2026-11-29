@@ -89,18 +89,48 @@ describe("Blessings", () => {
     Object.assign(cat(once, "luna"), { guard: 3 });
     expect(cat(cast(once, "miso", "guard", "luna"), "luna").guard).toBe(9);
   });
-  it("Moon blessing inspires by what it says and renews only its duration", () => {
+  it("Moon blessing inspires by what it says", () => {
     expect(text(run(), "luna", "fury")).toContain(
       "+2 to damage, healing and shields. Lasts 3 turns.",
     );
     const once = cast(run(), "luna", "fury", "miso");
     expect(cat(once, "miso")).toMatchObject({ fury: 2, furyTurns: 3 });
-    Object.assign(cat(once, "miso"), { fury: 1, furyTurns: 1 });
-    once.uses = {};
-    expect(cat(cast(once, "luna", "fury", "miso"), "miso")).toMatchObject({
-      fury: 1,
-      furyTurns: 3,
-    });
+  });
+  // [old value, curse on the receiver, value after casting again]
+  it.each([
+    [1, 0, 2],
+    [6, 0, 2],
+    [2, 1, 1],
+  ])(
+    "renewing Inspired +%i under curse %i leaves +%i for full duration",
+    (old, curse, expected) => {
+      const r = run();
+      Object.assign(cat(r, "miso"), { fury: old, furyTurns: 1, curse });
+      expect(cat(cast(r, "luna", "fury", "miso"), "miso")).toMatchObject({
+        fury: expected,
+        furyTurns: 3,
+      });
+    },
+  );
+  it.each([
+    [3, 0, 9],
+    [12, 0, 9],
+    [9, 2, 7],
+  ])(
+    "renewing a %i shield with Nine lives under curse %i leaves %i",
+    (old, curse, expected) => {
+      const r = run();
+      Object.assign(cat(r, "luna"), { guard: old, guardTurns: 1, curse });
+      expect(cat(cast(r, "miso", "guard", "luna"), "luna")).toMatchObject({
+        guard: expected,
+        guardTurns: 3,
+      });
+    },
+  );
+  it("Stand behind me never lowers a stronger shield", () => {
+    const r = run();
+    Object.assign(cat(r, "miso"), { guard: 9, guardTurns: 1 });
+    expect(cat(cast(r, "miso", "taunt"), "miso").guard).toBe(9);
   });
   it("Inspired raises Nine lives but not Stand behind me or Moonwell", () => {
     const r = run();
